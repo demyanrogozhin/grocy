@@ -59,6 +59,8 @@ See the website for more installation guides and troubleshooting help. &rarr; [h
 
 &rarr; https://hub.docker.com/r/linuxserver/grocy
 
+&rarr; This fork: build the bundled stack (grocy + mcp-grocy sidecar) from the pinned `int/mcp` commit yourself, e.g. for arm64/OpenWrt routers - see [docker/README.md](docker/README.md)
+
 ## How to Update
 
 - Overwrite everything with the [latest release](https://releases.grocy.info/latest) while keeping the `data` directory

@@ -1,0 +1,8 @@
+# runtime state under docker/ - never commit
+data/
+secrets/
+.env
+
+# the example file must be committed even on hosts whose global git ignore
+# matches ".env*" (e.g. ~/.config/git/ignore)
+!.env.example

@@ -1,0 +1,14 @@
+# hadolint configuration for docker/Dockerfile
+ignored:
+  # DL3006 (Always tag the version of an image explicitly): the FROM lines use
+  # ${PHP_IMAGE} / ${NODE_IMAGE} / ${COMPOSER_IMAGE} build args. The defaults
+  # ARE pinned (php:8.5-fpm-alpine, node:22-alpine, composer:2 - all multi-arch,
+  # arm64 verified via registry manifest 2026-12-13); the ARG indirection exists
+  # so compose.yaml/.env can override the base images without editing the
+  # Dockerfile. hadolint cannot statically resolve ARGs in FROM.
+  - DL3006
+  # DL3018 (Pin versions in apk add): alpine package versions float within a
+  # pinned alpine release on purpose - exact pins (pkg=1.2.3-r0) break on every
+  # base image refresh and defeat `docker compose build --pull`. The alpine
+  # release itself is pinned via the base image tag (php:8.5-fpm-alpine).
+  - DL3018
