@@ -15,7 +15,9 @@ services:
         # in Dockerfile (an SRC_SHA set in .env wins over both)
         SRC_SHA: "${SRC_SHA:-eaa206dee0c50ae896db630713829678b9f44669}"
         PHP_IMAGE: "${PHP_IMAGE:-php:8.5-fpm-alpine}"
-        NODE_IMAGE: "${NODE_IMAGE:-node:22-alpine}"
+        # node >= 24: @zxing/library@0.23.0 (yarn.lock) requires engines.node
+        # >= 24 - see Dockerfile
+        NODE_IMAGE: "${NODE_IMAGE:-node:24-alpine}"
         COMPOSER_IMAGE: "${COMPOSER_IMAGE:-composer:2}"
     image: grocy-int-mcp:${GROCY_IMAGE_TAG:-local}
     restart: unless-stopped

@@ -2,7 +2,7 @@
 ignored:
   # DL3006 (Always tag the version of an image explicitly): the FROM lines use
   # ${PHP_IMAGE} / ${NODE_IMAGE} / ${COMPOSER_IMAGE} build args. The defaults
-  # ARE pinned (php:8.5-fpm-alpine, node:22-alpine, composer:2 - all multi-arch,
+  # ARE pinned (php:8.5-fpm-alpine, node:24-alpine, composer:2 - all multi-arch,
   # arm64 verified via registry manifest 2026-12-13); the ARG indirection exists
   # so compose.yaml/.env can override the base images without editing the
   # Dockerfile. hadolint cannot statically resolve ARGs in FROM.

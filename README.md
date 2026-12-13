@@ -61,6 +61,54 @@ See the website for more installation guides and troubleshooting help. &rarr; [h
 
 &rarr; This fork: build the bundled stack (grocy + mcp-grocy sidecar) from the pinned `int/mcp` commit yourself, e.g. for arm64/OpenWrt routers - see [docker/README.md](docker/README.md)
 
+### Low-power deploy (pull, don't build)
+
+Routers and single-board computers should never run the build: `compose build`
+needs gigabytes of RAM and disk. Build once on a strong host, ship the image,
+and pull on the device:
+
+1. **Build multi-arch on a strong host** (from a checkout of this branch):
+
+   ```sh
+   docker buildx create --use   # once, if no buildx builder exists yet
+   docker buildx build --platform linux/amd64,linux/arm64 \
+     -f docker/Dockerfile -t ghcr.io/<you>/grocy-int-mcp:latest --push docker/
+   ```
+
+   (`linux/arm64` alone is enough for a Pi/OpenWrt target; drop `linux/amd64`
+   if you only run arm64. The build args - including the `SRC_SHA` pin - have
+   the same defaults as `docker/compose.yaml`.)
+
+2. **Pull on the low-power host**: set `GROCY_IMAGE_TAG`/image name in an
+   override or edit `docker/compose.yaml`, then `docker compose pull grocy &&
+   docker compose up -d`. The **mcp-grocy sidecar needs no build at all**:
+   `ghcr.io/miguelangel-nubla/mcp-grocy` already publishes linux/arm64
+   manifests - `docker compose pull mcp-grocy` just works.
+
+3. **Put `./data` on a USB-SSD, not the SD card.** SQLite is write-heavy
+   (every stock move rewrites pages + WAL), which is exactly the workload
+   that kills SD cards. Mount the SSD outside the SD card, and mount it with
+   `noatime` (e.g. in `/etc/fstab`:
+   `UUID=... /mnt/grocy-data ext4 noatime,nofail 0 2`) so reading files does
+   not trigger metadata writes; point the compose volume (`./data`) at that
+   mount.
+
+4. **Back up the database on a schedule.** Database migrations are one-way,
+   and the pin updates change the schema - keep fresh backups of
+   `data/grocy_ide.db` (the whole `data/` directory is fine). `update.sh`
+   archives the installation into `data/backups/` on every update; for a
+   running instance prefer a consistent snapshot (nightly is a good cadence):
+   `sqlite3 data/grocy_ide.db ".backup 'data/backups/grocy-$(date +%F).db'"`
+   plus a copy of `data/config.php`.
+
+5. **Restore smoke test** (do it before you need it, on the device):
+   stop the stack (`docker compose stop grocy`), replace `data/grocy_ide.db`
+   with the backup (and `data/config.php` if needed), start it
+   (`docker compose up -d`), then check: container `docker compose ps` shows
+   healthy, `docker compose logs grocy` has no migration errors, the login
+   page loads on `http://<device>:8080` and a known product appears in the
+   stock overview. Keep the pre-restore files until that check passes.
+
 ## How to Update
 
 - Overwrite everything with the [latest release](https://releases.grocy.info/latest) while keeping the `data` directory

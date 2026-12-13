@@ -10,7 +10,7 @@
 # pins stay recorded in git history.
 #
 # Base images are multi-arch (linux/amd64 + linux/arm64 verified via registry
-# manifest index, 2026-12-13): php:8.5-fpm-alpine, composer:2, node:22-alpine.
+# manifest index, 2026-12-13): php:8.5-fpm-alpine, composer:2, node:24-alpine.
 # grocy requires PHP >= 8.5.0 with fileinfo, pdo_sqlite, gd, ctype, intl,
 # zlib, mbstring, filter, iconv, tokenizer, json (helpers/PrerequisiteChecker.php).
 # The php:*-fpm-alpine base already ships ctype, fileinfo, filter, iconv,
@@ -19,7 +19,12 @@
 
 ARG PHP_IMAGE=php:8.5-fpm-alpine
 ARG COMPOSER_IMAGE=composer:2
-ARG NODE_IMAGE=node:22-alpine
+# node >= 24 is required by the js build: @zxing/library@0.23.0 (locked in
+# yarn.lock) declares engines.node >= 24.0.0 and yarn 1 hard-fails on the
+# mismatch (found by the no-docker build rehearsal on 2026-12-13; node 22
+# aborts the install, node 24 completes it). node:24-alpine is multi-arch
+# (linux/amd64 + linux/arm64 registry manifest verified 2026-12-13).
+ARG NODE_IMAGE=node:24-alpine
 
 # --- source: fetch the pinned commit once, share it with the build stages ----
 FROM ${NODE_IMAGE} AS source

@@ -56,8 +56,17 @@ Verified offline (no docker daemon on the build host):
 
 - Base and sidecar image availability + arm64 support, via registry manifest
   index queries: `php:8.5-fpm-alpine` (linux/amd64, linux/arm64), `composer:2`,
-  `node:22-alpine` (multi-arch), `ghcr.io/miguelangel-nubla/mcp-grocy:v2.10.0`
+  `node:24-alpine` (multi-arch), `ghcr.io/miguelangel-nubla/mcp-grocy:v2.10.0`
   (linux/amd64 + **linux/arm64**).
+- No-docker build rehearsal (2026-12-13, on the build host): the js build is
+  the only node version constraint in the tree - `@zxing/library@0.23.0`
+  (yarn.lock) declares `engines.node >= 24.0.0`, so `yarn install
+  --frozen-lockfile --production` hard-fails on node 22 and completes on
+  node 24. Hence `NODE_IMAGE=node:24-alpine` (multi-arch manifest verified).
+  The php side rehearsed clean on PHP 8.5.13 with the required extension set
+  (composer install --no-dev into `packages/` per composer.json `vendor-dir`,
+  migrations + login + API-key product query verified on a throwaway SQLite
+  data dir via `php -S`).
 - ARG consistency: the same `SRC_SHA` pin recorded in `Dockerfile`,
   `compose.yaml` and `.env.example`; extension list checked against
   `helpers/PrerequisiteChecker.php` (`REQUIRED_PHP_EXTENSIONS`,
