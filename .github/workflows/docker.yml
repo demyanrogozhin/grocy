@@ -4,6 +4,13 @@ on:
     branches: [int/mcp]
     paths: [docker/**, .github/workflows/docker.yml]
   workflow_dispatch:
+    inputs:
+      php_image:
+        description: PHP base image (debian vs alpine)
+        default: php:8.5-fpm-alpine
+      tag_suffix:
+        description: suffix appended to image tag
+        default: ''
 permissions:
   contents: read
   packages: write
@@ -23,8 +30,10 @@ jobs:
         with:
           context: docker
           push: true
+          build-args: |
+            PHP_IMAGE=${{ inputs.php_image || 'php:8.5-fpm-alpine' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/grocy-int:latest
-            ghcr.io/${{ github.repository_owner }}/grocy-int:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/grocy-int:latest${{ inputs.tag_suffix }}
+            ghcr.io/${{ github.repository_owner }}/grocy-int:${{ github.sha }}${{ inputs.tag_suffix }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
