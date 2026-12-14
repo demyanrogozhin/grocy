@@ -30,7 +30,7 @@ ARG NODE_IMAGE=node:24-alpine
 FROM ${NODE_IMAGE} AS source
 ARG SRC_REPO=demyanrogozhin/grocy
 ARG SRC_BRANCH=int/mcp
-ARG SRC_SHA=eaa206dee0c50ae896db630713829678b9f44669
+ARG SRC_SHA=3546eee98a1d4fbe9992c8d6ea2a4033fc2b9ed5
 RUN apk add --no-cache git \
  && git init /src \
  && git -C /src remote add origin "https://github.com/${SRC_REPO}.git" \
@@ -66,14 +66,16 @@ WORKDIR /app
 # comes with the pinned source, so a plain yarn install mirrors the upstream
 # release assembly
 COPY --from=source /src/package.json /src/yarn.lock /src/.yarnrc ./
-RUN corepack enable \
+# yarn needs git: locked deps resolve some tarballs via git; node alpine lacks it
+RUN apk add --no-cache git \
+ && corepack enable \
  && corepack prepare yarn@1.22.22 --activate \
  && yarn install --frozen-lockfile --production
 
 # --- runtime: fpm + nginx, no build tooling ----------------------------------
 FROM ${PHP_IMAGE} AS runtime
 ARG SRC_REPO=demyanrogozhin/grocy
-ARG SRC_SHA=eaa206dee0c50ae896db630713829678b9f44669
+ARG SRC_SHA=3546eee98a1d4fbe9992c8d6ea2a4033fc2b9ed5
 RUN apk add --no-cache \
       nginx \
       icu-libs \
