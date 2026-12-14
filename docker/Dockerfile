@@ -48,7 +48,7 @@ RUN apk add --no-cache --virtual .php-build-deps \
       sqlite-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd intl pdo_sqlite \
- && docker-php-ext-enable opcache \
+ # opcache is compiled into php:8.5 alpine builds (docker-php-ext-enable would fail)
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
  && sed -i 's/^expose_php = On/expose_php = Off/' "$PHP_INI_DIR/php.ini"
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

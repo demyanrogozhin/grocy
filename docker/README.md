@@ -50,7 +50,10 @@ docker compose up -d
 Secrets are files mounted from `./secrets/` (write-only policy: nothing is
 embedded in images or compose files; `secrets/` is git- and dockerignored).
 
-## Verification status (2026-12-13)
+## Verification status
+
+2026-12-14 GHCR build note: opcache ships compiled-in on php:8.5-fpm-alpine;
+`docker-php-ext-enable opcache` is NOT used (it errors on built-in modules). (2026-12-13)
 
 Verified offline (no docker daemon on the build host):
 
