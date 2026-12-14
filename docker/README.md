@@ -151,3 +151,14 @@ If arm64 emulation is available later, the check is simply:
   `build:` section for the service in `compose.yaml`).
 - Timezone is UTC (`php.ini-production` default); override by mounting a php
   ini snippet if the operator wants local time in the UI.
+
+## Pull-not-build (GHCR)
+
+`docker.yml` workflow builds this Dockerfile on a native
+arm64 GitHub runner and publishes `ghcr.io/demyanrogozhin/grocy-int:latest`(+sha tag).
+On the router:
+
+```sh
+docker compose -f compose.yaml -f compose.pull.yaml pull
+docker compose -f compose.yaml -f compose.pull.yaml up -d
+```

@@ -1,0 +1,7 @@
+# Pull-not-build override for low-power targets (OpenWrt/Pi).
+# Requires the GHCR image built by .github/workflows/docker.yml.
+# usage: docker compose -f compose.yaml -f compose.pull.yaml pull && ... up -d
+services:
+  grocy:
+    image: ghcr.io/demyanrogozhin/grocy-int:latest
+    pull_policy: missing
